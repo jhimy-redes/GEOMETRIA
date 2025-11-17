@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de Geometría - Cantidad Variable</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #007bff;
+            margin-bottom: 15px;
+        }
+        /* Sección de configuración para el input */
+        .config-section {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #e9f0f9;
+        }
+        .config-section label {
+            font-weight: bold;
+            color: #333;
+            margin-right: 10px;
+        }
+        .config-section input[type="number"] {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #999;
+            text-align: center;
+        }
+        .config-section button {
+            padding: 8px 15px;
+            background-color: #ffc107;
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .config-section button:hover {
+            background-color: #e0a800;
+        }
+
+        /* Estilos de Preguntas */
+        .question-block {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            color: #212529;
+        }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            padding: 5px 0;
+            cursor: pointer;
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        /* Estilos de Botones de Calificación y Envío */
+        .button-group {
+            margin-top: 20px;
+        }
+        .button-group button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+        #calculateBtn {
+            background-color: #28a745;
+            color: white;
+        }
+        #calculateBtn:hover {
+            background-color: #218838;
+        }
+        #sendBtn {
+            background-color: #007bff;
+            color: white;
+            display: none;
+        }
+        #sendBtn:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilos de Resultados */
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+        .correct {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .correct-answer {
+            color: #155724;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Examen de Geometría</h1>
+    <p style="text-align: center; font-weight: bold;">Banco total de preguntas: <span id="totalQuestionsAvailable" style="color: #007bff;">100</span>.</p>
+    
+    <div class="config-section">
+        <label for="numQuestions">Número de preguntas a evaluar:</label>
+        <input type="number" id="numQuestions" value="20" min="1" max="100" style="width: 80px; text-align: center;">
+        <button type="button" onclick="generateQuiz()">Cargar Nuevo Examen</button>
+    </div>
+
+    <p style="text-align: center; font-weight: bold;">Preguntas cargadas: <span id="currentLoadedQuestions" style="color: #dc3545;">20</span>.</p>
+    
+    <form id="quizForm">
+        </form>
+    
+    <div class="button-group">
+        <button type="button" id="calculateBtn" onclick="calculateScore()">Calificar Examen</button>
+        <button type="button" id="sendBtn" onclick="sendResults()">Enviar Resultados a rjhimyaa@gmailcom</button>
+    </div>
+    
+    <div id="results" class="results"></div>
+</div>
+
+<script>
+    // Correo de destino
+    const DESTINATION_EMAIL = "rjhimyaa@gmailcom";
+
+    // ***************************************************************
+    // 1. BANCO DE 100 PREGUNTAS (Extraídas de GEOMETRIA.pdf)
+    // ***************************************************************
+    const quizData = [
+        { id: 1, question: "Deducir la ecuación de la recta de pendiente 𝑚 que corte al eje 𝑦 en el punto (0, 𝑏)", options: ["𝑦 = 𝑚𝑥 + 𝑏", "𝑦 = (𝑚 + 1)𝑥 + 𝑏 − 2", "2𝑦 = 3𝑚𝑥 + 𝑏", "𝑦 = 7𝑚𝑥 − 4𝑏"], correctAnswer: "𝑦 = 𝑚𝑥 + 𝑏" },
+        { id: 2, question: "Hallar la ecuación de la recta que pasa por (−4,3) y que tenga pendiente 1/2", options: ["𝑥 + 3𝑦 + 4 = 0", "3𝑥 + 𝑦 − 10 = 0", "𝑥 − 2𝑦 + 10 = 0", "𝑥 − 𝑦 = 0"], correctAnswer: "𝑥 − 2𝑦 + 10 = 0" },
+        { id: 3, question: "Hallar la ecuación de la recta que pasa por (0,5) y que tenga pendiente −2", options: ["𝑥 + 5𝑦 − 1 = 0", "2𝑥 + 𝑦 + 4 = 0", "3𝑥 − 2𝑦 − 10 = 0", "2𝑥 + 𝑦 − 5 = 0"], correctAnswer: "2𝑥 + 𝑦 − 5 = 0" },
+        { id: 4, question: "Hallar la ecuación de la recta que pasa por los puntos (−2, −3) y (4,2)", options: ["2𝑥 − 3𝑦 + 18 = 0", "5𝑥 − 6𝑦 − 8 = 0", "𝑥 + 3𝑦 − 2 = 0", "7𝑥 − 𝑦 + 1 = 0"], correctAnswer: "5𝑥 − 6𝑦 − 8 = 0" },
+        { id: 5, question: "Hallar la pendiente 𝑚 y la ordenada en el origen 𝑏 de la recta 2𝑦 + 3𝑥 = 7", options: ["𝑚 = −3/2, 𝑏 = 7/2", "𝑚 = 2, 𝑏 = −7", "𝑚 = 3/2, 𝑏 = 1", "𝑚 = 4/3, 𝑏 = 5"], correctAnswer: "𝑚 = −3/2, 𝑏 = 7/2" },
+        { id: 6, question: "Hallar la ecuación de la recta que pasa por el punto (2, −3) y es paralela a la recta que une los puntos (4,1) y (−2,2)", options: ["2𝑥 − 2𝑦 + 3 = 0", "3𝑥 − 𝑦 + 1 = 0", "𝑥 + 6𝑦 + 16 = 0", "7𝑥 + 𝑦 − 5 = 0"], correctAnswer: "𝑥 + 6𝑦 + 16 = 0" },
+        { id: 7, question: "Hallar la ecuación de la recta que pasa por el punto (−2,3) y es perpendicular a la recta 2𝑥 − 3𝑦 + 6 = 0", options: ["3𝑥 + 2𝑦 = 0", "𝑥 − 2𝑦 + 3 = 0", "3𝑥 + 𝑦 − 6 = 0", "𝑥 − 4𝑦 = 0"], correctAnswer: "3𝑥 + 2𝑦 = 0" },
+        { id: 8, question: "Encuentra la ecuación de la recta que pasa por los puntos A(2, 3) y B(4, 7).", options: ["y=2x−1", "y=2x+1", "y=2x+3", "y=x+1"], correctAnswer: "y=2x−1" },
+        { id: 9, question: "¿Cuál es la pendiente de la recta que une los puntos C(-1, 4) y D(3, -2)?", options: ["1", "-1", "-3/2", "3/2"], correctAnswer: "-3/2" },
+        { id: 10, question: "Determina la ecuación de la recta que tiene una pendiente de 3 y pasa por el punto (1,2)", options: ["y=3x−1", "y=3x+1", "y=3x+2", "y=3x−2"], correctAnswer: "y=3x−1" },
+        { id: 11, question: "¿Qué distancia hay entre los puntos E(2, 2) y F(6, 6)?", options: ["2√2", "4√2", "6", "4"], correctAnswer: "4√2" },
+        { id: 12, question: "Encuentra la intersección con el eje y de la recta 2x−3y+6=0", options: ["2", "-2", "3", "-3"], correctAnswer: "2" },
+        { id: 13, question: "¿Cuál es la ecuación de la recta paralela a y=2x+3 que pasa por el punto (0, -1)?", options: ["y=2x−1", "y=2x+1", "y=−2x−1", "y=2x−3"], correctAnswer: "y=2x−1" },
+        { id: 14, question: "¿Qué representa la pendiente de una recta?", options: ["La distancia entre dos puntos.", "La inclinación de la recta.", "La intersección con el eje x.", "La intersección con el eje y."], correctAnswer: "La inclinación de la recta." },
+        { id: 15, question: "Si una recta tiene una pendiente de 0, ¿qué tipo de recta es?", options: ["Vertical", "Horizontal", "Diagonal", "Ninguna de las anteriores"], correctAnswer: "Horizontal" },
+        { id: 16, question: "Deducir la ecuación de la recta de pendiente 𝑚 que corte al eje 𝑦 en el punto (0, 𝑏)", options: ["𝑦 = 𝑚𝑥 + 𝑏", "𝑦 = (𝑚 + 1)𝑥 + 𝑏 − 2", "2𝑦 = 3𝑚𝑥 + 𝑏", "𝑦 = 7𝑚𝑥 − 4𝑏"], correctAnswer: "𝑦 = 𝑚𝑥 + 𝑏" },
+        { id: 17, question: "Hallar la ecuación de la recta que pasa por (−4,3) y que tenga pendiente 1/2", options: ["𝑥 + 3𝑦 + 4 = 0", "3𝑥 + 𝑦 − 10 = 0", "𝒙 − 𝟐𝒚 + 𝟏𝟎 = 𝟎", "𝑥 − 𝑦 = 0"], correctAnswer: "𝒙 − 𝟐𝒚 + 𝟏𝟎 = 𝟎" },
+        { id: 18, question: "Hallar la ecuación de la recta que pasa por (0,5) y que tenga pendiente −2", options: ["𝑥 + 5𝑦 − 1 = 0", "2𝑥 + 𝑦 + 4 = 0", "3𝑥 − 2𝑦 − 10 = 0", "𝟐𝒙 + 𝒚 − 𝟓 = 𝟎"], correctAnswer: "𝟐𝒙 + 𝒚 − 𝟓 = 𝟎" },
+        { id: 19, question: "Hallar la ecuación de la recta que pasa por los puntos (−2, −3) y (4,2)", options: ["2𝑥 − 3𝑦 + 18 = 0", "𝟓𝒙 − 𝟔𝒚 − 𝟖 = 𝟎", "𝑥 + 3𝑦 − 2 = 0", "7𝑥 − 𝑦 + 1 = 0"], correctAnswer: "𝟓𝒙 − 𝟔𝒚 − 𝟖 = 𝟎" },
+        { id: 20, question: "Hallar la pendiente 𝑚 y la ordenada en el origen 𝑏 de la recta 2𝑦 + 3𝑥 = 7", options: ["𝒎 = −𝟑/𝟐, 𝒃 = 𝟕/𝟐", "𝑚 = 2, 𝑏 = −7", "𝑚 = 3/2, 𝑏 = 1", "𝑚 = 4/3, 𝑏 = 5"], correctAnswer: "𝒎 = −𝟑/𝟐, 𝒃 = 𝟕/𝟐" },
+        { id: 21, question: "Hallar la ecuación de la circunferencia de centro (−2,3) y radio 4", options: ["2𝑥2 + 𝑦2 + 3𝑥 + 2𝑦 = 4", "𝑥2 − 𝑦2 + 2𝑥 − 3𝑦 = 1", "𝑥2 + 𝑦2 + 4𝑥 − 6𝑦 = 3", "3𝑥2 − 6𝑦2 + 3𝑥 − 𝑦 = 9"], correctAnswer: "𝑥2 + 𝑦2 + 4𝑥 − 6𝑦 = 3" },
+        { id: 22, question: "Hallar las coordenadas del centro y el radio de la circunferencia 𝑥2 + 𝑦2 − 3𝑥 + 5𝑦 − 14 = 0", options: ["𝑐𝑒𝑛𝑡𝑟𝑜 = (1, −5), 𝑟𝑎𝑑𝑖𝑜 = 1/2", "𝑐𝑒𝑛𝑡𝑟𝑜 = (3/2, −5/2) , 𝑟𝑎𝑑𝑖𝑜 = 3√10/2", "𝑐𝑒𝑛𝑡𝑟𝑜 = (−2, 6), 𝑟𝑎𝑑𝑖𝑜 = 4", "𝑐𝑒𝑛𝑡𝑟𝑜 = (1, 2), 𝑟𝑎𝑑𝑖𝑜 = 5"], correctAnswer: "𝑐𝑒𝑛𝑡𝑟𝑜 = (3/2, −5/2) , 𝑟𝑎𝑑𝑖𝑜 = 3√10/2" },
+        { id: 23, question: "Hallar la ecuación de la circunferencia de centro (5, −2) y que pase por el punto (−1,5)", options: ["𝑥2 + 2𝑦2 − 8𝑥 − 2𝑦 = 9", "3𝑥2 + 𝑦2 − 𝑥 + 4𝑦 = 7", "2𝑥2 − 𝑦2 + 2𝑥 − 𝑦 = 3", "𝑥2 + 𝑦2 − 10𝑥 + 4𝑦 = 56"], correctAnswer: "𝑥2 + 𝑦2 − 10𝑥 + 4𝑦 = 56" },
+        { id: 24, question: "Hallar el valor de 𝑘 para que la ecuación 𝑥2 + 𝑦2 − 8𝑥 + 10𝑦 + 𝑘 = 0 represente una circunferencia de radio 7", options: ["𝑘 = −8", "𝑘 = 4", "𝑘 = 3", "𝑘 = −6"], correctAnswer: "𝑘 = −6" },
+        { id: 25, question: "Hallar la ecuación de la circunferencia de manera que uno de sus diámetros sea el segmento que une los puntos (5, −1) y (−3,7)", options: ["(𝑥 + 2)2 + (𝑦 − 4)2 = 2", "(𝑥 + 2)2 + (𝑦 + 1)2 = 1", "(𝑥 − 1)2 + (𝑦 − 3)2 = 32", "(𝑥 − 7)2 + (𝑦 + 3)2 = 9"], correctAnswer: "(𝑥 + 2)2 + (𝑦 − 4)2 = 2" },
+        { id: 26, question: "Hallar la ecuación de la circunferencia que pasa por los puntos (5,3), (6,2) y (3, −1)", options: ["2𝑥2 − 𝑦2 − 𝑥 + 𝑦 + 7 = 0", "𝑥2 + 𝑦2 − 8𝑥 − 2𝑦 + 12 = 0", "5𝑥2 + 𝑦2 − 2𝑥 − 2𝑦 + 5 = 0", "𝑥2 + 2𝑦2 + 𝑥 − 𝑦 + 1 = 0"], correctAnswer: "𝑥2 + 𝑦2 − 8𝑥 − 2𝑦 + 12 = 0" },
+        { id: 27, question: "Hallar la ecuación de la circunferencia de centro el punto (−4,2) y que sea tangente a la recta 3𝑥 + 4𝑦 − 16 = 0", options: ["𝑥2 + 𝑦2 + 8𝑥 − 4𝑦 + 4 = 0", "5𝑥2 + 𝑦2 + 4𝑥 − 2𝑦 + 2 = 0", "𝑥2 − 𝑦2 − 9𝑥 + 3𝑦 − 5 = 0", "𝑥2 + 3𝑦2 + 7𝑥 − 𝑦 + 1 = 0"], correctAnswer: "𝑥2 + 𝑦2 + 8𝑥 − 4𝑦 + 4 = 0" },
+        { id: 28, question: "¿Cuál es el centro de la circunferencia cuya ecuación es (x+3)² + (y-2)² = 16?", options: ["(3, 2)", "(-3, 2)", "(3, -2)", "(-3, -2)"], correctAnswer: "(-3, 2)" },
+        { id: 29, question: "¿Cuál es el radio de la circunferencia cuya ecuación es x² + y² = 25?", options: ["2", "5", "10", "25"], correctAnswer: "5" },
+        { id: 30, question: "¿Cuál de las siguientes ecuaciones representa una circunferencia con centro en el origen?", options: ["x² + y² - 4x + 6y = 0", "x² + y² = 9", "(x-2)² + (y+3)² = 16", "x² - y² = 1"], correctAnswer: "x² + y² = 9" },
+        { id: 31, question: "Si una circunferencia tiene centro en (2, -1) y radio 3, ¿cuál es su ecuación?", options: ["(x+2)² + (y-1)² = 9", "(x-2)² + (y+1)² = 3", "(x-2)² + (y+1)² = 9", "(x+2)² + (y-1)² = 3"], correctAnswer: "(x-2)² + (y+1)² = 9" },
+        { id: 32, question: "¿Cuál de los siguientes puntos pertenece a la circunferencia x² + y² = 25?", options: ["(3, 4)", "(5, 0)", "(0, 6)", "Todas las anteriores"], correctAnswer: "Todas las anteriores" },
+        { id: 33, question: "¿Cuál es la ecuación de la circunferencia con diámetro de extremos A(1, 3) y B(5, 7)?", options: ["(x-3)² + (y-5)² = 5", "(x+3)² + (y+5)² = 5", "(x-3)² + (y-5)² = 25", "(x+3)² + (y+5)² = 25"], correctAnswer: "(x-3)² + (y-5)² = 25" },
+        { id: 34, question: "¿Cuál es la posición relativa de la recta x + y = 1 respecto a la circunferencia x² + y² = 4?", options: ["Secante", "Tangente", "Exterior", "Interior"], correctAnswer: "Secante" },
+        { id: 35, question: "¿Cuál es el área de la circunferencia cuya ecuación es (x-1)² + (y+2)² = 16?", options: ["16π", "4π", "64π", "8π"], correctAnswer: "16π" },
+        { id: 36, question: "Hallar la ecuación de la circunferencia de centro (−2,3) y radio 4", options: ["2𝑥2 + 𝑦2 + 3𝑥 + 2𝑦 = 4", "𝑥2 − 𝑦2 + 2𝑥 − 3𝑦 = 1", "𝑥2 + 𝑦2 + 4𝑥 − 6𝑦 = 3", "3𝑥2 − 6𝑦2 + 3𝑥 − 𝑦 = 9"], correctAnswer: "𝑥2 + 𝑦2 + 4𝑥 − 6𝑦 = 3" },
+        { id: 37, question: "Hallar las coordenadas del centro y el radio de la circunferencia 𝑥2 + 𝑦2 − 3𝑥 + 5𝑦 − 14 = 0", options: ["𝑐𝑒𝑛𝑡𝑟𝑜 = (1, −5), 𝑟𝑎𝑑𝑖𝑜 = 1/2", "𝑐𝑒𝑛𝑡𝑟𝑜 = (3/2, −5/2) , 𝑟𝑎𝑑𝑖𝑜 = 3√10/2", "𝑐𝑒𝑛𝑡𝑟𝑜 = (−2, 6), 𝑟𝑎𝑑𝑖𝑜 = 4", "𝑐𝑒𝑛𝑡𝑟𝑜 = (1, 2), 𝑟𝑎𝑑𝑖𝑜 = 5"], correctAnswer: "𝑐𝑒𝑛𝑡𝑟𝑜 = (3/2, −5/2) , 𝑟𝑎𝑑𝑖𝑜 = 3√10/2" },
+        { id: 38, question: "Hallar la ecuación de la circunferencia de centro (5, −2) y que pase por el punto (−1,5)", options: ["𝑥2 + 2𝑦2 − 8𝑥 − 2𝑦 = 9", "3𝑥2 + 𝑦2 − 𝑥 + 4𝑦 = 7", "2𝑥2 − 𝑦2 + 2𝑥 − 𝑦 = 3", "𝑥2 + 𝑦2 − 10𝑥 + 4𝑦 = 56"], correctAnswer: "𝑥2 + 𝑦2 − 10𝑥 + 4𝑦 = 56" },
+        { id: 39, question: "Hallar el valor de 𝑘 para que la ecuación 𝑥2 + 𝑦2 − 8𝑥 + 10𝑦 + 𝑘 = 0 represente una circunferencia de radio 7", options: ["𝑘 = −8", "𝑘 = 4", "𝑘 = 3", "𝑘 = −6"], correctAnswer: "𝑘 = −6" },
+        { id: 40, question: "Hallar la ecuación de la parábola cuyo foco es el punto (0, −4/3) y por directriz la recta 𝑦 − 4/3 = 0", options: ["2𝑥2 − 𝑦 = 0", "𝒙𝟐 + 𝟏𝟔/𝟑 𝒚 = 𝟎", "2𝑥2 − 3𝑦 = 0", "𝑥2 − 7/3 𝑦 = 0"], correctAnswer: "𝒙𝟐 + 𝟏𝟔/𝟑 𝒚 = 𝟎" },
+        { id: 41, question: "Hallar la ecuación de la parábola de vértice el punto (3,2) y foco (5,2)", options: ["𝑦2 − 4𝑦 − 8𝑥 + 28 = 0", "𝑦2 − 2𝑥 + 3 = 0", "𝑦2 + 𝑦 − 2𝑥 + 12 = 0", "𝑦2 − 𝑥 − 7 = 0"], correctAnswer: "𝑦2 − 4𝑦 − 8𝑥 + 28 = 0" },
+        { id: 42, question: "Hallar la ecuación de la parábola de vértice el origen, de eje el de coordenadas 𝑦, y que pase por el punto (6, −3)", options: ["𝑥2 = −2𝑦 + 7𝑥", "3𝑥2 = 8𝑦", "𝒙𝟐 = −𝟏𝟐𝒚", "𝑥2 = 2𝑦 + 3"], correctAnswer: "𝒙𝟐 = −𝟏𝟐𝒚" },
+        { id: 43, question: "Dada la parábola y = x² - 4x + 5, ¿cuál es su vértice?", options: ["(2, 1)", "(-2, 5)", "(1, 2)", "(0, 5)"], correctAnswer: "(2, 1)" },
+        { id: 44, question: "La parábola y = -2(x + 3)² + 1 abre hacia:", options: ["Arriba", "Abajo", "Derecha", "Izquierda"], correctAnswer: "Abajo" },
+        { id: 45, question: "La directriz de la parábola x² = 8y es:", options: ["y = -2", "y = 2", "x = -2", "x = 2"], correctAnswer: "y = -2" },
+        { id: 46, question: "La parábola y² = 12x tiene como lado recto un segmento de longitud:", options: ["3", "6", "12", "24"], correctAnswer: "12" },
+        { id: 47, question: "Una parábola tiene su vértice en el origen y su foco en el punto (0, 5). ¿Cuál es su ecuación?", options: ["x² = 20y", "y² = 20x", "x² = -20y", "y² = -20x"], correctAnswer: "x² = 20y" },
+        { id: 48, question: "¿Cuál de las siguientes ecuaciones representa una parábola con eje focal paralelo al eje y?", options: ["x² + 4y - 2 = 0", "y² - 3x + 1 = 0", "x² - y² = 1", "xy = 4"], correctAnswer: "x² + 4y - 2 = 0" },
+        { id: 49, question: "La parábola y = -x²/4 tiene su directriz en:", options: ["y = 1", "y = -1", "x = 1", "x = -1"], correctAnswer: "y = 1" },
+        { id: 50, question: "¿Cuál es la ecuación de la parábola cuyo vértice es (-2, 1) y pasa por el punto (0, 5)?", options: ["(y - 1)² = 4(x + 2)", "(x + 2)² = 4(y - 1)", "(y - 1)² = 8(x + 2)", "(x + 2)² = 8(y - 1)"], correctAnswer: "(x + 2)² = 4(y - 1)" },
+        { id: 51, question: "Hallar las coordenadas del foco de la parábola 3𝑦2 = 8𝑥", options: ["(6/7, 0)", "(−2,4)", "(3, −1)", "(2/3, 0)"], correctAnswer: "(2/3, 0)" },
+        { id: 52, question: "Hallar la ecuación de la parábola cuyo foco es el punto (0, −4/3) y por directriz la recta 𝑦 − 4/3 = 0", options: ["2𝑥2 − 𝑦 = 0", "𝑥2 + 16/3 𝑦 = 0", "2𝑥2 − 3𝑦 = 0", "𝑥2 − 7/3 𝑦 = 0"], correctAnswer: "𝑥2 + 16/3 𝑦 = 0" },
+        { id: 53, question: "Hallar la ecuación de la parábola de vértice el punto (3,2) y foco (5,2)", options: ["𝒚𝟐 − 𝟒𝒚 − 𝟖𝒙 + 𝟐𝟖 = 𝟎", "𝑦2 − 2𝑥 + 3 = 0", "𝑦2 + 𝑦 − 2𝑥 + 12 = 0", "𝑦2 − 𝑥 − 7 = 0"], correctAnswer: "𝒚𝟐 − 𝟒𝒚 − 𝟖𝒙 + 𝟐𝟖 = 𝟎" },
+        { id: 54, question: "Hallar la ecuación de la parábola de vértice el origen, de eje el de coordenadas 𝑦, y que pase por el punto (6, −3)", options: ["𝑥2 = −2𝑦 + 7𝑥", "3𝑥2 = 8𝑦", "𝑥2 = −12𝑦", "𝑥2 = 2𝑦 + 3"], correctAnswer: "𝑥2 = −12𝑦" },
+        { id: 55, question: "Hallar la ecuación de la parábola de foco el punto (6, −2) y directriz la recta 𝑥 − 2 = 0", options: ["𝑦2 − 3𝑥 + 16 = 0", "𝑦2 + 4𝑦 − 8𝑥 + 36 = 0", "𝑦2 − 2𝑦 − 𝑥 + 4 = 0", "2𝑦2 − 4𝑦 + 𝑥 = 0"], correctAnswer: "𝑦2 + 4𝑦 − 8𝑥 + 36 = 0" },
+        { id: 56, question: "Dada la parábola de ecuación 𝑦2 + 8𝑦 − 6𝑥 + 4 = 0, hallar las coordenadas del vértice y del foco", options: ["𝑣é𝑟𝑡𝑖𝑐𝑒 = (−2, −4), 𝑓𝑜𝑐𝑜 = (−1/2, −4)", "𝑣é𝑟𝑡𝑖𝑐𝑒 = (0, −2), 𝑓𝑜𝑐𝑜 = (6, −3)", "𝑣é𝑟𝑡𝑖𝑐𝑒 = (−3,1), 𝑓𝑜𝑐𝑜 = (6/5, 2)", "𝑣é𝑟𝑡𝑖𝑐𝑒 = (5, −3), 𝑓𝑜𝑐𝑜 = (1/3, −3)"], correctAnswer: "𝑣é𝑟𝑡𝑖𝑐𝑒 = (−2, −4), 𝑓𝑜𝑐𝑜 = (−1/2, −4)" },
+        { id: 57, question: "Hallar la altura de un punto de un arco parabólico de 18 𝑚𝑒𝑡𝑟𝑜𝑠 de altura y 24 𝑚𝑒𝑡𝑟𝑜𝑠 de base, situado a una distancia de 8 𝑚𝑒𝑡𝑟𝑜𝑠 del centro del arco", options: ["𝑦 = 11 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑦 = 18 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑦 = 8 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑦 = 10 𝑚𝑒𝑡𝑟𝑜𝑠"], correctAnswer: "𝑦 = 10 𝑚𝑒𝑡𝑟𝑜𝑠" },
+        { id: 58, question: "Ecuación general y forma estándar: Dada la ecuación general de una parábola: 3x² - 12x - 2y + 8 = 0, ¿cuál es su ecuación en forma estándar?", options: ["(x - 2)² = 2/3 (y + 1)", "(x + 2)² = -2/3 (y - 1)", "(x - 2)² = 3/2 (y + 1)", "(x + 2)² = -3/2 (y - 1)"], correctAnswer: "(x - 2)² = 2/3 (y + 1)" },
+        { id: 59, question: "Parábola y recta: Dada la parábola y = x² y la recta y = 2x - 4, ¿cuáles son las coordenadas de los puntos de intersección", options: ["(2, 0) y (-2, 8)", "(2, 4) y (-2, 0)", "(1, 1) y (4, 4)", "No se intersecan"], correctAnswer: "(2, 4) y (-2, 0)" },
+        { id: 60, question: "Parámetro y foco: Si la ecuación de una parábola es y² = -8x, ¿cuál es el valor de su parámetro y las coordenadas de su foco?", options: ["p = 2, F(-2, 0)", "p = -2, F(2, 0)", "p = 4, F(-4, 0)", "p = -4, F(4, 0)"], correctAnswer: "p = -4, F(-4, 0)" },
+        { id: 61, question: "Vértice y eje focal: Dada la parábola x² = 12y, ¿cuáles son las coordenadas de su vértice y la ecuación de su eje focal?", options: ["V(0, 0), Eje: x = 0", "V(0, 3), Eje: y = 0", "V(3, 0), Eje: x = 0", "V(0, -3), Eje: y = 0"], correctAnswer: "V(0, 0), Eje: x = 0" },
+        { id: 62, question: "Parábola y circunferencia: Una parábola tiene su vértice en el origen y su foco en (0, 2). ¿Cuál es la ecuación de la circunferencia con centro en el foco de la parábola y radio igual a la distancia focal?", options: ["x² + (y - 2)² = 4", "x² + (y + 2)² = 4", "x² + (y - 2)² = 2", "x² + (y + 2)² = 2"], correctAnswer: "x² + (y - 2)² = 4" },
+        { id: 63, question: "Parábola y elipse: Una parábola y una elipse comparten el mismo foco F(2, 0). Si la ecuación de la parábola es y² = 8x, ¿cuál podría ser la ecuación de la elipse?", options: ["(x - 2)²/4 + y²/16 = 1", "(x - 2)²/16 + y²/4 = 1", "(x + 2)²/4 + y²/16 = 1", "(x + 2)²/16 + y²/4 = 1"], correctAnswer: "(x - 2)²/16 + y²/4 = 1" },
+        { id: 64, question: "Parábola y tangente: Encuentra la ecuación de la recta tangente a la parábola y = x² en el punto (2, 4).", options: ["y = 4x - 4", "y = 2x", "y = -2x + 8", "y = 4x"], correctAnswer: "y = 4x - 4" },
+        { id: 65, question: "Parábola y distancia: ¿Cuál es la distancia focal de una parábola cuya ecuación es x² = -16y?", options: ["4", "8", "16", "32"], correctAnswer: "8" },
+        { id: 66, question: "Un arco tiene forma de semielipse con una luz de 150 metros siendo su máxima altura de 45 metros. Hallar la longitud de dos soportes verticales situados cada uno a igual distancia del extremo del arco", options: ["𝑦 = 45 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑦 = 30√2 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑦 = 75 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑦 = 8√2 𝑚𝑒𝑡𝑟𝑜𝑠"], correctAnswer: "𝑦 = 30√2 𝑚𝑒𝑡𝑟𝑜𝑠" },
+        { id: 67, question: "La tierra describe una trayectoria elíptica alrededor del sol que se encuentra en uno de los focos, sabiendo que el semieje mayor de la elipse es de 1.485 × 108 𝑘𝑚 y que la excentricidad es aproximadamente 1/62, hallar la máxima y mínima distancias de la tierra al sol", options: ["𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 1.509 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 1.461 × 108𝑘𝑚", "𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 2.9 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 3.1 × 108𝑘𝑚", "𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 5.09 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 4.65 × 108𝑘𝑚", "𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 9.24 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 3.42 × 108𝑘𝑚"], correctAnswer: "𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 1.509 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 1.461 × 108𝑘𝑚" },
+        { id: 68, question: "Definición de elipse: ¿Cuál de las siguientes definiciones corresponde a una elipse?", options: ["Lugar geométrico de los puntos del plano cuya distancia a un punto fijo llamado foco es constante.", "Lugar geométrico de los puntos del plano cuya suma de distancias a dos puntos fijos llamados focos es constante.", "Lugar geométrico de los puntos del plano cuya diferencia de distancias a dos puntos fijos llamados focos es constante.", "Lugar geométrico de los puntos del plano equidistantes a una recta fija llamada directriz y a un punto fijo llamado foco."], correctAnswer: "Lugar geométrico de los puntos del plano cuya suma de distancias a dos puntos fijos llamados focos es constante." },
+        { id: 69, question: "Elementos de la elipse: ¿Cuáles son los elementos principales de una elipse?", options: ["Centro, vértices, focos y excentricidad.", "Radio, diámetro y circunferencia.", "Base, altura y diagonal.", "Lados, ángulos y vértices."], correctAnswer: "Centro, vértices, focos y excentricidad." },
+        { id: 70, question: "Ecuación canónica de la elipse: ¿Cuál es la ecuación canónica de una elipse con centro en el origen y ejes coincidentes con los ejes coordenados?", options: ["x²/a² + y²/b² = 1", "x² + y² = r²", "y = mx + b", "x² - y² = 1"], correctAnswer: "x²/a² + y²/b² = 1" },
+        { id: 71, question: "Ejes de la elipse: ¿Cuál es la relación entre los ejes mayor y menor de una elipse?", options: ["El eje mayor es siempre el doble del eje menor.", "El eje mayor es siempre menor que el eje menor.", "El eje mayor es siempre mayor que el eje menor.", "No existe relación entre ambos ejes."], correctAnswer: "El eje mayor es siempre mayor que el eje menor." },
+        { id: 72, question: "Focos de la elipse: ¿Dónde se encuentran ubicados los focos de una elipse?", options: ["En el centro de la elipse.", "Sobre el eje mayor, entre el centro y los vértices.", "Sobre el eje menor, entre el centro y los vértices.", "Fuera de la elipse."], correctAnswer: "Sobre el eje mayor, entre el centro y los vértices." },
+        { id: 73, question: "Excentricidad de la elipse: ¿Qué representa la excentricidad de una elipse?", options: ["La distancia entre el centro y un foco.", "La relación entre la distancia focal y la longitud del eje mayor.", "La inclinación del eje mayor respecto al eje x.", "El área encerrada por la elipse."], correctAnswer: "La relación entre la distancia focal y la longitud del eje mayor." },
+        { id: 74, question: "Gráfica de una elipse: ¿Cómo es la gráfica de una elipse?", options: ["Una línea recta.", "Una curva cerrada y simétrica con respecto a sus ejes.", "Una parábola.", "Una hipérbola."], correctAnswer: "Una curva cerrada y simétrica con respecto a sus ejes." },
+        { id: 75, question: "Aplicaciones de la elipse: ¿En qué situaciones de la vida real se encuentran elipses?", options: ["En las órbitas de los planetas alrededor del Sol.", "En las ruedas de un automóvil.", "En las líneas rectas.", "En los ángulos de un triángulo."], correctAnswer: "En las órbitas de los planetas alrededor del Sol." },
+        { id: 76, question: "Elipse y circunferencia: ¿Qué relación existe entre una elipse y una circunferencia?", options: ["Una elipse es una circunferencia achatada.", "Una circunferencia es una elipse especial.", "No existe relación entre ambas.", "Una elipse es el doble de una circunferencia."], correctAnswer: "Una circunferencia es una elipse especial." },
+        { id: 77, question: "Elipse y parábola: ¿Cuál es la principal diferencia entre una elipse y una parábola?", options: ["Una elipse tiene dos focos, mientras que una parábola tiene uno.", "Una elipse es cerrada, mientras que una parábola es abierta.", "Una elipse es simétrica, mientras que una parábola no lo es.", "No hay diferencia entre ambas."], correctAnswer: "Una elipse es cerrada, mientras que una parábola es abierta." },
+        { id: 78, question: "Ecuación canónica: Dada la elipse con focos en F(±3, 0) y vértices en V(±5, 0), ¿cuál es su ecuación canónica?", options: ["x²/25 + y²/16 = 1", "x²/16 + y²/25 = 1", "x²/9 + y²/25 = 1", "x²/25 + y²/9 = 1"], correctAnswer: "x²/25 + y²/16 = 1" },
+        { id: 79, question: "Elementos de la elipse: Si la ecuación de una elipse es (x-2)²/16 + (y+1)²/9 = 1, ¿cuáles son las coordenadas de su centro y la longitud de sus ejes?", options: ["C(2, -1), a = 4, b = 3", "C(-2, 1), a = 4, b = 3", "C(2, -1), a = 3, b = 4", "C(-2, 1), a = 3, b = 4"], correctAnswer: "C(2, -1), a = 4, b = 3" },
+        { id: 80, question: "Excentricidad: ¿Cuál es la excentricidad de una elipse cuya ecuación es x²/25 + y²/16 = 1?", options: ["3/5", "4/5", "5/4", "5/3"], correctAnswer: "3/5" },
+        { id: 81, question: "Elipse y recta: Dada la elipse x²/9 + y²/4 = 1 y la recta y = x - 2, ¿cuántos puntos de intersección tienen?", options: ["0", "1", "2", "Infinitos"], correctAnswer: "2" },
+        { id: 82, question: "Elipse y circunferencia: Una elipse tiene como ejes a los ejes coordenados y pasa por los puntos (3, 0) y (0, 2). ¿Cuál es la ecuación de la circunferencia concéntrica", options: ["x² + y² = 9", "x² + y² = 13", "x² + y² = 16", "x² + y² = 25"], correctAnswer: "x² + y² = 13" },
+        { id: 83, question: "Aplicación: Órbita planetaria: Supongamos que la órbita de un planeta alrededor del Sol es elíptica, con el Sol en uno de los focos. Si la distancia del planeta al Sol varía entre 149 millones de km y 152 millones de km, ¿cuál es la longitud del eje mayor de la elipse?", options: ["298 millones de km", "301 millones de km", "3 millones de km", "6 millones de km"], correctAnswer: "301 millones de km" },
+        { id: 84, question: "Elipse y tangente: Encuentra la ecuación de la recta tangente a la elipse x²/16 + y²/9 = 1 en el punto (4, 0).", options: ["x = 4", "y = 0", "x = 0", "y = 4"], correctAnswer: "x = 4" },
+        { id: 85, question: "Elipse y focos: Si la distancia focal de una elipse es 6 unidades y la longitud de su eje mayor es 10 unidades, ¿cuál es la longitud de su eje menor?", options: ["4 unidades", "8 unidades", "16 unidades", "20 unidades"], correctAnswer: "8 unidades" },
+        { id: 86, question: "Elipse y traslación: ¿Cuál es la ecuación de la elipse obtenida al trasladar 2 unidades a la derecha y 3 unidades hacia arriba la elipse x²/9 + y²/4 = 1?", options: ["(x-2)²/9 + (y-3)²/4 = 1", "(x+2)²/9 + (y+3)²/4 = 1", "(x-2)²/4 + (y-3)²/9 = 1", "(x+2)²/4 + (y+3)²/9 = 1"], correctAnswer: "(x-2)²/9 + (y-3)²/4 = 1" },
+        { id: 87, question: "Elipse y excentricidad: ¿Qué tipo de elipse se obtiene cuando la excentricidad es igual a 0?", options: ["Una circunferencia", "Una parábola", "Una hipérbola", "Una línea recta"], correctAnswer: "Una circunferencia" },
+        { id: 88, question: "Dada la elipse 9𝑥2 + 16𝑦2 = 576, hallar el semieje mayor, el semieje menor", options: ["𝑠. 𝑚𝑎𝑦𝑜𝑟 = 3, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 9", "𝑠. 𝑚𝑎𝑦𝑜𝑟 = 8, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 6", "𝑠. 𝑚𝑎𝑦𝑜𝑟 = 2, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 8", "𝑠. 𝑚𝑎𝑦𝑜𝑟 = 1, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 9"], correctAnswer: "𝑠. 𝑚𝑎𝑦𝑜𝑟 = 8, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 6" },
+        { id: 89, question: "Hallar la ecuación de la elipse de centro el origen, foco en el punto (0,3) y semieje mayor igual a 5.", options: ["𝑥2/4 + 𝑦2/16 = 1", "𝑥2/9 + 𝑦2/36 = 4", "𝒙𝟐/𝟏𝟔 + 𝒚𝟐/𝟐𝟓 = 𝟏", "𝑥2/81 + 𝑦2/15 = 1"], correctAnswer: "𝒙𝟐/𝟏𝟔 + 𝒚𝟐/𝟐𝟓 = 𝟏" },
+        { id: 90, question: "Hallar la ecuación de la elipse de centro el origen, eje mayor sobre el eje 𝑥 y que pase por los puntos (4,3) y (6,2)", options: ["𝒙𝟐 + 𝟒𝒚𝟐 = 𝟓𝟐", "𝑥2 + 8𝑦2 = 13", "3𝑥2 + 7𝑦2 = 73", "7𝑥2 + 8𝑦2 = 2"], correctAnswer: "𝒙𝟐 + 𝟒𝒚𝟐 = 𝟓𝟐" },
+        { id: 91, question: "Dada la elipse de ecuación 4𝑥2 + 9𝑦2 − 48𝑥 + 72𝑦 + 144 = 0, hallar su centro y semiejes.", options: ["𝑐𝑒𝑛𝑡𝑟𝑜 = (5,7), 𝑠. 𝑚𝑎𝑦𝑜𝑟 = 2, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 1", "𝑐𝑒𝑛𝑡𝑟𝑜 = (3,4), 𝑠. 𝑚𝑎𝑦𝑜𝑟 = 4, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 2", "𝑐𝑒𝑛𝑡𝑟𝑜 = (2, −1), 𝑠. 𝑚𝑎𝑦𝑜𝑟 = 13, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 7", "𝑐𝑒𝑛𝑡𝑟𝑜 = (6, −4), 𝑠. 𝑚𝑎𝑦𝑜𝑟 = 6, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 4"], correctAnswer: "𝑐𝑒𝑛𝑡𝑟𝑜 = (6, −4), 𝑠. 𝑚𝑎𝑦𝑜𝑟 = 6, 𝑠. 𝑚𝑒𝑛𝑜𝑟 = 4" },
+        { id: 92, question: "Un arco tiene forma de semielipse con una luz de 150 metros siendo su máxima altura de 45 metros. Hallar la longitud de dos soportes verticales situados cada uno a igual distancia del extremo del arco", options: ["𝑦 = 45 𝑚𝑒𝑡𝑟𝑜𝑠", "𝒚 = 𝟑𝟎√𝟐 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑦 = 75 𝑚𝑒𝑡𝑟𝑜𝑠", "𝑦 = 8√2 𝑚𝑒𝑡𝑟𝑜𝑠"], correctAnswer: "𝒚 = 𝟑𝟎√𝟐 𝑚𝑒𝑡𝑟𝑜𝑠" },
+        { id: 93, question: "La tierra describe una trayectoria elíptica alrededor del sol que se encuentra en uno de los focos, sabiendo que el semieje mayor de la elipse es de 1.485 × 108 𝑘𝑚 y que la excentricidad es aproximadamente 1/62, hallar la máxima y mínima distancias de la tierra al sol", options: ["𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 1.509 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 1.461 × 108𝑘𝑚", "𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 2.9 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 3.1 × 108𝑘𝑚", "𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 5.09 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 4.65 × 108𝑘𝑚", "𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 9.24 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 3.42 × 108𝑘𝑚"], correctAnswer: "𝑑𝑖𝑠𝑡. 𝑚á𝑥. = 𝑎 + 𝑐 = 1.509 × 108𝑘𝑚, 𝑑𝑖𝑠𝑡. 𝑚𝑖𝑛. = 𝑎 − 𝑐 = 1.461 × 108𝑘𝑚" },
+        { id: 94, question: "Hallar la ecuación de la hipérbola de centro el origen, eje real sobre el de coordenadas 𝑦, y que pase por los puntos (4,6) y (1, −3)", options: ["𝑦2 − 3𝑥2 = 6", "2𝑦2 − 7𝑥2 = 18", "3𝑦2 − 2𝑥2 = 24", "5𝑦2 − 9𝑥2 = 36"], correctAnswer: "5𝑦2 − 9𝑥2 = 36" },
+        { id: 95, question: "Hallar las coordenadas de los vértices y de los focos, de la hipérbola 9𝑥2 − 16𝑦2 = 144", options: ["𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±2,0), 𝑓𝑜𝑐𝑜𝑠 = (±1,0)", "𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±4,0), 𝑓𝑜𝑐𝑜𝑠 = (±5,0)", "𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±3,0), 𝑓𝑜𝑐𝑜𝑠 = (±6,0)", "𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±1,0), 𝑓𝑜𝑐𝑜𝑠 = (±3,0)"], correctAnswer: "𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±4,0), 𝑓𝑜𝑐𝑜𝑠 = (±5,0)" },
+        { id: 96, question: "Hallar las coordenadas de los vértices y de los focos, de la hipérbola 𝑥2 − 25𝑦2 = 100", options: ["𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±10,0), 𝑓𝑜𝑐𝑜𝑠 = (±2√3, 0)", "𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±3,0), 𝑓𝑜𝑐𝑜𝑠 = (±4,0)", "𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±1.2,0), 𝑓𝑜𝑐𝑜𝑠 = (±3.8,0)", "𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±0.5,0), 𝑓𝑜𝑐𝑜𝑠 = (±5,0)"], correctAnswer: "𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (±10,0), 𝑓𝑜𝑐𝑜𝑠 = (±2√3, 0)" },
+        { id: 97, question: "Hallar la ecuación de la hipérbola que tiene su centro en el origen, un vértice en (6,0) y por una de sus asíntotas la recta 4𝑥 − 3𝑦 = 0", options: ["𝑥2/25 − 𝑦2/4 = 1", "𝑥2/9 − 𝑦2/2 = 1", "𝑥2/16 − 𝑦2/1 = 1", "𝑥2/36 − 𝑦2/64 = 1"], correctAnswer: "𝑥2/36 − 𝑦2/64 = 1" },
+        { id: 98, question: "Hallar la ecuación de la hipérbola con centro en (−4,1), un vértice en (2,1) y semieje imaginario igual a 4", options: ["(𝑥+4)2/9 − (𝑦−1)2/25 = 1", "(𝑥+3)2/36 − (𝑦−2)3/25 = 1", "(𝒙+𝟒)𝟐/𝟑𝟔 − (𝒚−𝟏)𝟐/𝟏𝟔 = 𝟏", "(𝑥−2)2/36 − (𝑦+1)2/9 = 1"], correctAnswer: "(𝒙+𝟒)𝟐/𝟑𝟔 − (𝒚−𝟏)𝟐/𝟏𝟔 = 𝟏" },
+        { id: 99, question: "Dada la hipérbola 9𝑥2 − 16𝑦2 − 18𝑥 − 64𝑦 − 199 = 0, hallar el centro, los vértices y los focos", options: ["𝑐𝑒𝑛𝑡𝑟𝑜 = (1, −2), 𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (−3, −2), (5, −2), 𝑓𝑜𝑐𝑜𝑠 = (−4, −2), (6, −2)", "𝑐𝑒𝑛𝑡𝑟𝑜 = (1,5), 𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (−2,2), (1,2), 𝑓𝑜𝑐𝑜𝑠 = (6,2), (8,2)", "𝑐𝑒𝑛𝑡𝑟𝑜 = (−1,2), 𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (−4, −4), (2, −4), 𝑓𝑜𝑐𝑜𝑠 = (−2,1), (3,1)", "𝑐𝑒𝑛𝑡𝑟𝑜 = (0,2), 𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (1,4), (−1,4), 𝑓𝑜𝑐𝑜𝑠 = (−6,3), (1,3)"], correctAnswer: "𝑐𝑒𝑛𝑡𝑟𝑜 = (1, −2), 𝑣é𝑟𝑡𝑖𝑐𝑒𝑠 = (−3, −2), (5, −2), 𝑓𝑜𝑐𝑜𝑠 = (−4, −2), (6, −2)" },
+        { id: 100, question: "Hallar la ecuación de la hipérbola de centro el origen, eje real sobre el de coordenadas 𝑦, y que pase por los puntos (4,6) y (1, −3)", options: ["𝑦2 − 3𝑥2 = 6", "2𝑦2 − 7𝑥2 = 18", "3𝑦2 − 2𝑥2 = 24", "5𝑦2 − 9𝑥2 = 36"], correctAnswer: "5𝑦2 − 9𝑥2 = 36" }
+    ];
+
+
+    // ***************************************************************
+    // 2. LÓGICA DE SELECCIÓN, CÁLCULO Y ENVÍO
+    // ***************************************************************
+
+    let currentQuizQuestions = [];
+    let scoreData = { score: 0, total: 0, percentage: 0, results: [] };
+    const MAX_QUESTIONS = quizData.length;
+
+    document.getElementById('totalQuestionsAvailable').textContent = MAX_QUESTIONS;
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function generateQuiz() {
+        const numInput = document.getElementById('numQuestions');
+        let numQuestions = parseInt(numInput.value);
+
+        // 1. Validación de la cantidad de preguntas
+        if (isNaN(numQuestions) || numQuestions < 1) {
+            numQuestions = 1;
+        } else if (numQuestions > MAX_QUESTIONS) {
+            numQuestions = MAX_QUESTIONS;
+        }
+        numInput.value = numQuestions; // Actualizar el input con el valor validado
+
+        // 2. Actualizar el display de preguntas cargadas
+        document.getElementById('currentLoadedQuestions').textContent = numQuestions;
+
+        // 3. Mezclar y seleccionar las preguntas
+        shuffleArray(quizData);
+        currentQuizQuestions = quizData.slice(0, numQuestions);
+        
+        const quizForm = document.getElementById('quizForm');
+        quizForm.innerHTML = ''; // Limpiar el formulario anterior
+        document.getElementById('results').style.display = 'none'; // Ocultar resultados
+        document.getElementById('sendBtn').style.display = 'none'; // Ocultar botón de envío
+
+        // 4. Renderizar las preguntas
+        currentQuizQuestions.forEach((q, index) => {
+            const questionNumber = index + 1;
+            const questionBlock = document.createElement('div');
+            questionBlock.classList.add('question-block');
+            
+            let html = `<div class="question-text">${questionNumber}.- ${q.question}</div><div class="options">`;
+            
+            // Mezclamos las opciones
+            let shuffledOptions = [...q.options];
+            shuffleArray(shuffledOptions);
+
+            shuffledOptions.forEach((option, optionIndex) => {
+                const radioName = `q${q.id}`;
+                const optionId = `q${q.id}opt${optionIndex}`;
+
+                html += `
+                    <label for="${optionId}">
+                        <input type="radio" id="${optionId}" name="${radioName}" value="${option}">
+                        ${option}
+                    </label>
+                `;
+            });
+
+            html += `</div>`;
+            questionBlock.innerHTML = html;
+            quizForm.appendChild(questionBlock);
+        });
+
+        // Asegurar que el scroll esté arriba para el nuevo examen
+        window.scrollTo(0, 0);
+    }
+
+    function calculateScore() {
+        if (currentQuizQuestions.length === 0) {
+            alert("Por favor, cargue el examen primero.");
+            return;
+        }
+
+        const quizForm = document.getElementById('quizForm');
+        const resultsDiv = document.getElementById('results');
+        const totalQuestions = currentQuizQuestions.length;
+        let score = 0;
+        let detailedResults = [];
+        
+        currentQuizQuestions.forEach((q, index) => {
+            const radioName = `q${q.id}`;
+            const selectedOption = quizForm.elements[radioName];
+            const questionBlock = quizForm.children[index];
+            const questionNumber = index + 1;
+            
+            // 1. Limpiar estilos y feedback anteriores
+            questionBlock.classList.remove('correct', 'incorrect');
+            const feedbackElement = questionBlock.querySelector('.correct-answer');
+            if (feedbackElement) { feedbackElement.remove(); }
+            Array.from(questionBlock.querySelectorAll('label')).forEach(label => {
+                label.style.fontWeight = 'normal';
+                label.style.backgroundColor = 'transparent';
+            });
+
+            let userAnswer = 'No Respondida';
+            let isCorrect = false;
+
+            if (selectedOption && selectedOption.value) {
+                userAnswer = selectedOption.value;
+                const correctAnswer = q.correctAnswer;
+                
+                if (userAnswer === correctAnswer) {
+                    score++;
+                    isCorrect = true;
+                }
+            }
+
+            // 2. Aplicar estilos y mostrar respuesta correcta
+            if (isCorrect) {
+                questionBlock.classList.add('correct');
+            } else {
+                questionBlock.classList.add('incorrect');
+                
+                const answerFeedback = document.createElement('div');
+                answerFeedback.classList.add('correct-answer');
+                answerFeedback.innerHTML = `Respuesta Correcta: ${q.correctAnswer}`;
+                questionBlock.appendChild(answerFeedback);
+
+                Array.from(questionBlock.querySelectorAll(`input[name="${radioName}"]`)).forEach(input => {
+                    const label = input.parentElement;
+                    if (input.checked) {
+                        label.style.fontWeight = 'bold';
+                        label.style.backgroundColor = '#f0c0c0';
+                    }
+                    if (input.value === q.correctAnswer) {
+                        label.style.fontWeight = 'bold';
+                        label.style.backgroundColor = '#c3e6cb';
+                    }
+                });
+            }
+
+            // 3. Almacenar resultados detallados
+            detailedResults.push({
+                number: questionNumber,
+                question: q.question,
+                userAnswer: userAnswer,
+                correctAnswer: q.correctAnswer,
+                isCorrect: isCorrect
+            });
+        });
+
+        // 4. Actualizar la variable de resultados globales
+        const percentage = (score / totalQuestions) * 100;
+        scoreData = { score: score, total: totalQuestions, percentage: percentage, results: detailedResults };
+
+        // 5. Mostrar resultados en pantalla
+        resultsDiv.innerHTML = `Puntuación Final: ${score} / ${totalQuestions} preguntas (${percentage.toFixed(2)}%)`;
+        resultsDiv.style.display = 'block';
+        resultsDiv.classList.remove('incorrect', 'correct');
+        // Usar un criterio de aprobación simple (ej. 70%)
+        resultsDiv.classList.add(score >= (totalQuestions * 0.70) ? 'correct' : 'incorrect'); 
+        
+        // 6. Mostrar botón de envío y desplazar
+        document.getElementById('sendBtn').style.display = 'block';
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function sendResults() {
+        if (!scoreData || scoreData.results.length === 0 || scoreData.total === 0) {
+            alert("Primero debe calificar el examen.");
+            return;
+        }
+
+        let bodyContent = `Resultados del Examen de Geometría (Total: ${scoreData.total} preguntas):\n\n`;
+        bodyContent += `Puntuación: ${scoreData.score} de ${scoreData.total} (${scoreData.percentage.toFixed(2)}%)\n`;
+        bodyContent += `---------------------------------------------------\n\n`;
+
+        scoreData.results.forEach(res => {
+            const status = res.isCorrect ? "CORRECTA" : "INCORRECTA";
+            // Escapar saltos de línea y el caracter '&' para el cuerpo del mailto
+            const questionText = res.question.replace(/\n/g, ' ').replace(/&/g, '%26');
+            const userAnswerText = res.userAnswer.replace(/\n/g, ' ').replace(/&/g, '%26');
+            const correctAnswerText = res.correctAnswer.replace(/\n/g, ' ').replace(/&/g, '%26');
+
+            bodyContent += `Pregunta ${res.number}: ${questionText}\n`;
+            bodyContent += `Respuesta del Usuario: ${userAnswerText}\n`;
+            bodyContent += `Respuesta Correcta: ${correctAnswerText}\n`;
+            bodyContent += `Estado: ${status}\n\n`;
+        });
+
+        const subject = encodeURIComponent(`Resultados Examen de Geometría: ${scoreData.score}/${scoreData.total}`);
+        const body = encodeURIComponent(bodyContent);
+        
+        // Construir el enlace mailto
+        const mailtoLink = `mailto:${DESTINATION_EMAIL}?subject=${subject}&body=${body}`;
+
+        // Abrir el cliente de correo
+        window.location.href = mailtoLink;
+
+        alert(`Se abrirá su aplicación de correo con los resultados listos para enviar a ${DESTINATION_EMAIL}. Por favor, complete el envío manualmente.`);
+    }
+
+    // Inicializar el examen al cargar la página (carga 20 por defecto)
+    window.onload = generateQuiz;
+</script>
+
+</body>
+</html>
